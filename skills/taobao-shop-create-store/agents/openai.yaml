@@ -1,0 +1,4 @@
+interface:
+  display_name: "淘宝门店创建"
+  short_description: "创建并验证淘宝核销门店与门店库，安全处理必填资料和主图上传"
+  default_prompt: "使用 $taobao-shop-create-store 创建淘宝核销门店，核对必填资料、上传主图并验证门店列表。"

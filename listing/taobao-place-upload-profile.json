@@ -1,0 +1,70 @@
+{
+  "site_id": "taobao-place-store-image",
+  "site_name": "淘宝商户中心门店主图",
+  "domains": [
+    "place.taobao.com"
+  ],
+  "route_patterns": [
+    "/store/storeSingleAdd.htm"
+  ],
+  "purposes": [
+    "store-main-image"
+  ],
+  "control_type": "hidden-input-wrapped-trigger",
+  "status": "verified",
+  "locators": [
+    {
+      "kind": "role",
+      "value": "link:Choose File",
+      "role": "visible-wrapper-trigger",
+      "confidence": "verified"
+    },
+    {
+      "kind": "css",
+      "value": "input[type=\"file\"][name=\"image\"]",
+      "role": "diagnostic-only",
+      "confidence": "observed"
+    }
+  ],
+  "file_input": {
+    "accept_observed": ".gif,.jpg,.png,.jpeg,.bmp,.tiff",
+    "multiple_observed": false
+  },
+  "activation": {
+    "method": "filechooser-event",
+    "steps": [
+      "Start tab.playwright.waitForEvent('filechooser')",
+      "Click the visible outer link whose accessible name is Choose File",
+      "Await the chooser",
+      "Call chooser.setFiles with the authorized absolute local path"
+    ],
+    "selection_behavior": "stages-before-form-submit"
+  },
+  "verification": [
+    {
+      "stage": "staged",
+      "signal": "store-image-actions",
+      "expected": "The image list exposes 查看 and 删除, and hidden input[name=pic] is non-empty"
+    },
+    {
+      "stage": "submitted",
+      "signal": "store-submit-dialog",
+      "expected": "提交成功"
+    },
+    {
+      "stage": "delivered",
+      "signal": "store-list-row",
+      "expected": "Created store row contains the store name, address, phone, and 门店主图"
+    }
+  ],
+  "known_failures": [
+    "Clicking input[type=file][name=image] directly can time out without producing a filechooser event.",
+    "Clicking the nested button named Choose File can time out; the actionable trigger is the outer link with the same accessible name.",
+    "The Chrome extension may still fail until Allow access to file URLs is enabled."
+  ],
+  "permissions": [
+    "The Boss投递 Chrome extension requires Allow access to file URLs for local uploads."
+  ],
+  "last_verified": "2026-08-19",
+  "evidence": "Authenticated live Taobao store creation: the outer Choose File link produced a chooser, the image staged with 查看/删除, submission returned 提交成功, and the store list showed the created store with its image."
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "淘宝电子凭证配置"
+  short_description: "创建电子凭证核销库、关联非空门店库，并验证商品可选状态"
+  default_prompt: "使用 $taobao-shop-create-eticket 创建淘宝电子凭证核销库，关联门店库并验证商品发布页可选择。"

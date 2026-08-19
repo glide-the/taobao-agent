@@ -1,0 +1,87 @@
+{
+  "site_id": "taobao-item-main-image-cloud-picker",
+  "site_name": "淘宝商品发布1比1主图",
+  "domains": [
+    "item.upload.taobao.com"
+  ],
+  "route_patterns": [
+    "/sell/v2/publish.htm"
+  ],
+  "purposes": [
+    "product-main-image"
+  ],
+  "control_type": "cloud-picker",
+  "status": "verified",
+  "locators": [
+    {
+      "kind": "css",
+      "value": "#sell-field-images .empty-container",
+      "role": "main-image-slot-trigger",
+      "confidence": "verified"
+    },
+    {
+      "kind": "css",
+      "value": "iframe[src*=\"sucai.wangpu.taobao.com/select.htm\"]",
+      "role": "cloud-picker-frame",
+      "confidence": "verified"
+    },
+    {
+      "kind": "css",
+      "value": ".item.pic .cover.list-item",
+      "role": "cloud-asset-trigger",
+      "confidence": "verified"
+    },
+    {
+      "kind": "css",
+      "value": ".btn.btn-blue",
+      "role": "crop-save-trigger",
+      "confidence": "verified"
+    }
+  ],
+  "file_input": {
+    "accept_observed": "jpg,bmp,gif,heic,png,jpeg",
+    "multiple_observed": false
+  },
+  "activation": {
+    "method": "cloud-picker-workflow",
+    "steps": [
+      "Count #sell-field-images .empty-container and click the first required slot after confirming the five-slot order",
+      "Enter the visible sucai.wangpu.taobao.com picker iframe",
+      "Select the verified image asset through .item.pic .cover.list-item",
+      "Inspect the Jcrop selection; expand the northwest and southeast handles to the full square image when the default crop is only the center",
+      "Click .btn.btn-blue to save the crop"
+    ],
+    "selection_behavior": "stages-before-product-submit"
+  },
+  "verification": [
+    {
+      "stage": "staged",
+      "signal": "main-image-card",
+      "expected": "#sell-field-images contains one .sell-o-image-item.has-url img.image-item and four empty slots"
+    },
+    {
+      "stage": "crop-verified",
+      "signal": "selected-image-url",
+      "expected": "A full-image selection does not contain a central ~crop,x,y,w,h~ suffix"
+    },
+    {
+      "stage": "submitted",
+      "signal": "publish-success-page",
+      "expected": "URL matches /sell/v2/success.htm and page shows 商品提交成功"
+    },
+    {
+      "stage": "delivered",
+      "signal": "live-item-page",
+      "expected": "The public item page loads the submitted title, price, attributes, and electronic-voucher validity"
+    }
+  ],
+  "known_failures": [
+    "Waiting for a native filechooser after clicking the main-image slot times out because the slot opens Taobao's cloud material picker.",
+    "The cropper defaults a 1500x1500 source to a centered 750x750 selection, which can cut off text and artwork.",
+    "Filling the crop width and height textboxes through Playwright can reset to 750; dragging the Jcrop northwest and southeast handles to the image bounds was verified.",
+    "Clicking an already staged main image opens a preview, not the material picker; remove or replace through the image tools when correction is required."
+  ],
+  "permissions": [],
+  "last_verified": "2026-08-19",
+  "evidence": "Authenticated live Taobao product publication: a pre-uploaded 1500x1500 asset was selected from the material picker, the crop was expanded to the full image, staging was verified, submission succeeded, and the live product page loaded."
+}
